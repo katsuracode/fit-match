@@ -34,6 +34,13 @@
                 <input type="number" name="price" value="{{ old('price') }}" placeholder="14300"
                     class="w-full border rounded px-3 py-2" required>
             </div>
+            <select name="duration" class="w-full border rounded px-3 py-2">
+                @foreach (\App\Models\Trainer::DURATIONS as $minutes)
+                    <option value="{{ $minutes }}" @selected(old('duration', 60) == $minutes)>
+                        {{ $minutes }}分
+                    </option>
+                @endforeach
+            </select>
             <div>
                 <label class="block text-sm font-medium mb-1">メッセージ</label>
                 <textarea name="message" rows="4" class="w-full border rounded px-3 py-2" required>{{ old('message') }}</textarea>

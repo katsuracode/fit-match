@@ -314,6 +314,8 @@ class TrainerSeeder extends Seeder
 
         foreach ($trainers as $index => $trainer) {
             $trainer['profile_image'] = 'https://i.pravatar.cc/300?img='.($index + 1);
+            $trainer['duration'] = collect(Trainer::DURATIONS)->random();
+
             Trainer::create($trainer);
         }
     }

@@ -14,7 +14,7 @@
                     </div>
                     <div class="py-3 flex justify-between">
                         <dt class="font-bold">コース料金</dt>
-                        <dd>{{ number_format($trainer->price) }}円</dd>
+                        <dd>{{ number_format($trainer->price) }}円（{{ $trainer->duration }}分）</dd>
                     </div>
                 </dl>
 

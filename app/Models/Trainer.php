@@ -6,11 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Trainer extends Model
 {
+    public const DURATIONS = [30, 45, 60, 90, 120];
+
     protected $fillable = [
         'name',
         'profile_image',
         'area',
         'price',
+        'duration',
         'message',
     ];
 

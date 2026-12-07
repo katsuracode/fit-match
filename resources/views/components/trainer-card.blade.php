@@ -6,6 +6,9 @@
     <div>
         <h2 class="font-bold text-lg">{{ $trainer->name }}</h2>
         <p class="text-sm text-gray-500">{{ $trainer->area }}</p>
-        <p class="text-orange-600 font-bold mt-1">{{ number_format($trainer->price) }}円</p>
+        <p class="text-orange-600 font-bold mt-1">
+            {{ number_format($trainer->price) }}円
+            <span class="text-xs text-gray-500 font-normal">/ {{ $trainer->duration }}分</span>
+        </p>
     </div>
 </a>

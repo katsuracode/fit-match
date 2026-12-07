@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Trainer;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TrainerController extends Controller
 {
@@ -28,6 +29,7 @@ class TrainerController extends Controller
             'profile_image' => 'nullable|image|max:2048|mimes:jpeg,png,jpg,gif',
             'area' => 'required|string|max:127',
             'price' => 'required|integer:min:0',
+            'duration' => ['required', 'integer', Rule::in(Trainer::DURATIONS)],
             'message' => 'required|string|max:2047',
 
         ]);
