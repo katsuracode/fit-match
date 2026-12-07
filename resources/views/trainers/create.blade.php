@@ -4,6 +4,16 @@
     <div class="max-w-lg mx-auto bg-white p-6 rounded-lg shadow-sm">
         <h1 class="text-xl font-bold mb-6">トレーナー登録</h1>
 
+        @if ($errors->any())
+            <div class="mb-4 p-4 bg-red-50 border border-red-200 text-red-600 rounded text-sm">
+                <ul class="list-disc list-inside space-y-1">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('trainers.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             <div>
