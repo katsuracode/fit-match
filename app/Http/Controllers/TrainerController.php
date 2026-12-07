@@ -8,12 +8,15 @@ use Illuminate\Validation\Rule;
 
 class TrainerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $trainers = Trainer::latest()->paginate(10);
+        $trainers = Trainer::query()
+            ->search($request->input('keyword'))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('trainers.index', compact('trainers'));
-
     }
 
     public function create()
