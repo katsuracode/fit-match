@@ -1,6 +1,5 @@
-@extends('layouts.app')
-
-@section('content')
+<x-layout>
+    <x-slot:title>パーソナルトレーナー登録</x-slot:title>
     <div class="max-w-lg mx-auto bg-white p-6 rounded-lg shadow-sm">
         <h1 class="text-xl font-bold mb-6">トレーナー登録</h1>
 
@@ -44,4 +43,4 @@
             </button>
         </form>
     </div>
-@endsection
+</x-layout>

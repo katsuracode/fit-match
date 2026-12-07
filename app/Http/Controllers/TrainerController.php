@@ -9,7 +9,7 @@ class TrainerController extends Controller
 {
     public function index()
     {
-        $trainers = Trainer::latest()->get();
+        $trainers = Trainer::latest()->paginate(10);
 
         return view('trainers.index', compact('trainers'));
 

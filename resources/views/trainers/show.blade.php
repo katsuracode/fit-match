@@ -1,6 +1,6 @@
-@extends('layouts.app')
+<x-layout>
+    <x-slot:title>パーソナルトレーナー詳細</x-slot:title>
 
-@section('content')
     <div class="bg-white p-8 rounded-lg shadow-sm">
         <div class="flex flex-col md:flex-row items-center gap-8">
             <img src="{{ $trainer->image_url }}" class="w-48 h-48 rounded-full object-cover border">
@@ -18,7 +18,8 @@
                     </div>
                 </dl>
 
-                <button type="button" class="w-full md:w-auto bg-orange-500 text-white font-bold px-12 py-3 rounded-full">
+                <button type="button"
+                    class="w-full md:w-auto bg-orange-500 text-white font-bold px-12 py-3 rounded-full">
                     ▶ 予約する
                 </button>
             </div>
@@ -29,4 +30,4 @@
             <p class="text-sm whitespace-pre-line">{{ $trainer->message }}</p>
         </div>
     </div>
-@endsection
+</x-layout>

@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>トレーナー予約</title>
+    <title>{{ $title ?? 'トレーナー予約' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="bg-gray-50 text-gray-800">
     <header class="bg-white shadow-sm mb-8">
         <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
-            <a href="{{ route('trainers.index') }}"><img src="/logo.png" alt="Fit Match" class="h-36"></a>
+            <a href="{{ route('trainers.index') }}" class="text-xl font-bold text-orange-500"><img src="/logo.png"
+                    alt="Fit Match" class="h-24 w-24"></a>
             <div class="space-x-4">
                 <a href="{{ route('trainers.index') }}" class="text-sm text-gray-600">一覧</a>
                 <a href="{{ route('trainers.create') }}"
@@ -20,7 +21,7 @@
         </div>
     </header>
     <main class="max-w-4xl mx-auto px-4 pb-16">
-        @yield('content')
+        {{ $slot }}
     </main>
 </body>
 
