@@ -2,21 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+
+#[Fillable([
+    'name',
+    'profile_image',
+    'area',
+    'price',
+    'duration',
+    'message',
+])]
 
 class Trainer extends Model
 {
     public const DURATIONS = [30, 45, 60, 90, 120];
-
-    protected $fillable = [
-        'name',
-        'profile_image',
-        'area',
-        'price',
-        'duration',
-        'message',
-    ];
 
     protected function imageUrl(): Attribute
     {
