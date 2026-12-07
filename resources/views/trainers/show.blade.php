@@ -30,4 +30,27 @@
             <p class="text-sm whitespace-pre-line">{{ $trainer->message }}</p>
         </div>
     </div>
+
+    <div class="mt-6 pt-4 border-t flex items-center justify-between">
+        <a href="{{ route('trainers.index') }}" class="text-sm text-gray-500 hover:text-gray-700">
+            ← 一覧に戻る
+        </a>
+
+        <div class="flex items-center gap-3">
+            <a href="{{ route('trainers.edit', $trainer) }}"
+                class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded">
+                編集する
+            </a>
+
+            <form action="{{ route('trainers.destroy', $trainer) }}" method="POST"
+                onsubmit="return confirm('本当に削除しますか？');">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                    class="bg-red-500 hover:bg-red-600 text-white text-sm font-medium px-4 py-2 rounded">
+                    削除する
+                </button>
+            </form>
+        </div>
+    </div>
 </x-layout>

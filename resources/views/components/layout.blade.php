@@ -21,6 +21,11 @@
         </div>
     </header>
     <main class="max-w-4xl mx-auto px-4 pb-16">
+        @if (session('success'))
+            <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded text-sm">
+                {{ session('success') }}
+            </div>
+        @endif
         {{ $slot }}
     </main>
 </body>
