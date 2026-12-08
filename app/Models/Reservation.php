@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ReservationStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +26,18 @@ class Reservation extends Model
 
         return [
             'reserved_at' => 'datetime',
+            'status' => ReservationStatus::class,
         ];
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === ReservationStatus::Cancelled;
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return ! $this->isCancelled() && $this->reserved_at->isFuture();
     }
 
     public function trainer(): BelongsTo

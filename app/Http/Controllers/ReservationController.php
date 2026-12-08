@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
@@ -63,6 +64,7 @@ class ReservationController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'note' => $validated['note'],
+            'status' => ReservationStatus::Confirmed,
         ]);
 
         return redirect()
@@ -76,5 +78,19 @@ class ReservationController extends Controller
         $this->authorize('view', $reservation);
 
         return view('reservations.show', compact('reservation'));
+    }
+
+    public function cancel(Reservation $reservation)
+    {
+        $reservation->load('trainer');
+        $this->authorize('cancel', $reservation);
+
+        $reservation->update([
+            'status' => ReservationStatus::Cancelled,
+        ]);
+
+        return redirect()
+            ->route('reservations.show', $reservation)
+            ->with('success', '予約をキャンセルしました。');
     }
 }

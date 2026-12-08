@@ -11,6 +11,7 @@
                     <th class="px-4 py-3">担当トレーナー</th>
                     <th class="px-4 py-3">予約者名</th>
                     <th class="px-4 py-3">料金</th>
+                    <th class="px-4 py-3">ステータス</th>
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
@@ -30,6 +31,12 @@
                         <td class="px-4 py-3">{{ $reservation->name }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">
                             {{ number_format($reservation->trainer->price) }}円
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span
+                                class="text-xs px-2.5 py-1 rounded-full font-medium {{ $reservation->status->badgeClass() }}">
+                                {{ $reservation->status->label() }}
+                            </span>
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             <a href="{{ route('reservations.show', $reservation) }}"
