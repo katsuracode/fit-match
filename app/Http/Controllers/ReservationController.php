@@ -41,7 +41,12 @@ class ReservationController extends Controller
                 ->withInput();
         }
 
-        $reservation = $trainer->reservations()->create($validated);
+        $reservation = $trainer->reservations()->create([
+            'reserved_at' => $reservedAt,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'note' => $validated['note'],
+        ]);
 
         return redirect()
             ->route('reservations.show', $reservation)
