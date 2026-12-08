@@ -2,17 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Reservation;
 use App\Models\Trainer;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class ReservationSeeder extends Seeder
 {
     public function run(): void
     {
-        $trainerIds = Trainer::pluck('id');
+        $trainers = Trainer::all();
+        $users = User::where('role', UserRole::User)->get();
 
-        if ($trainerIds->isEmpty()) {
+        if ($trainers->isEmpty() || $users->isEmpty()) {
             return;
         }
 
@@ -26,16 +29,35 @@ class ReservationSeeder extends Seeder
             null,
         ];
 
-        for ($i = 0; $i < 10; $i++) {
+        $demoUser = $users->firstWhere('email', 'user@example.com') ?? $users->first();
+        $demoTrainer = $trainers->first();
+
+        // 動作確認用：会員 花子 → トレーナー 健太 への予約を2件作成
+        for ($i = 1; $i <= 2; $i++) {
+            Reservation::create([
+                'trainer_id' => $demoTrainer->id,
+                'user_id' => $demoUser->id,
+                'reserved_at' => now()->addDays($i * 3)->setTime(10 + $i, 0),
+                'name' => $demoUser->name,
+                'email' => $demoUser->email,
+                'note' => $notes[$i - 1],
+                'status' => 'confirmed',
+            ]);
+        }
+
+        // ランダム予約を8件作成
+        for ($i = 0; $i < 8; $i++) {
+            $user = $users->random();
             $reservedAt = now()
                 ->addDays(fake()->numberBetween(1, 30))
                 ->setTime(fake()->numberBetween(10, 19), 0);
 
             Reservation::create([
-                'trainer_id' => $trainerIds->random(),
+                'trainer_id' => $trainers->random()->id,
+                'user_id' => $user->id,
                 'reserved_at' => $reservedAt,
-                'name' => fake('ja_JP')->name(),
-                'email' => fake()->safeEmail(),
+                'name' => $user->name,
+                'email' => $user->email,
                 'note' => fake()->randomElement($notes),
                 'status' => 'confirmed',
             ]);

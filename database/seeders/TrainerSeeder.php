@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Trainer;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class TrainerSeeder extends Seeder
@@ -116,7 +118,7 @@ class TrainerSeeder extends Seeder
                 'name' => '林 美穂',
                 'area' => '京都市',
                 'price' => 8800,
-                'message' => "ヨガと自重トレーニングを融合させたボディメイクを行っています。\n呼吸を深めながらインナーマッスルを鍛えることで、自律神経を整えつつ引き締まった体を作ります。",
+                'message' => "ヨガと自重トレーニングを融合させたボディメイクを行っています。\n呼吸を深めながらインナーマッスルを鍛えることで、自律神経を整えるとともに引き締まった体を作ります。",
             ],
             [
                 'name' => '斎藤 駿',
@@ -312,7 +314,19 @@ class TrainerSeeder extends Seeder
             ],
         ];
 
+        $demoTrainerUser = User::where('email', 'trainer@example.com')->first();
+
         foreach ($trainers as $index => $trainer) {
+            if ($index === 0 && $demoTrainerUser) {
+                $user = $demoTrainerUser;
+            } else {
+                $user = User::factory()->create([
+                    'name' => $trainer['name'],
+                    'role' => UserRole::Trainer,
+                ]);
+            }
+
+            $trainer['user_id'] = $user->id;
             $trainer['profile_image'] = 'https://i.pravatar.cc/300?img='.($index + 1);
             $trainer['duration'] = collect(Trainer::DURATIONS)->random();
 

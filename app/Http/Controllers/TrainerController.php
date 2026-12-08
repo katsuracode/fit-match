@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Trainer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -22,11 +23,16 @@ class TrainerController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Trainer::class);
+
         return view('trainers.create');
     }
 
     public function store(Request $request)
     {
+
+        $this->authorize('create', Trainer::class);
+        $validated['user_id'] = Auth::id();
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -54,11 +60,15 @@ class TrainerController extends Controller
 
     public function edit(Trainer $trainer)
     {
+        $this->authorize('update', $trainer);
+
         return view('trainers.edit', compact('trainer'));
     }
 
     public function update(Request $request, Trainer $trainer)
     {
+        $this->authorize('update', $trainer);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'profile_image' => 'nullable|image|max:2048|mimes:jpeg,png,jpg,gif',
@@ -85,6 +95,8 @@ class TrainerController extends Controller
 
     public function destroy(Trainer $trainer)
     {
+        $this->authorize('delete', $trainer);
+
         if ($trainer->profile_image && ! str_starts_with($trainer->profile_image, 'http')) {
             Storage::disk('public')->delete($trainer->profile_image);
         }

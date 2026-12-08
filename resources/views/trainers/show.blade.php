@@ -34,10 +34,39 @@
                     </div>
                 </dl>
 
-                <a href="{{ route('trainers.reservations.create', $trainer) }}"
-                    class="inline-block text-center w-full md:w-auto bg-orange-500 hover:bg-orange-600 text-white font-bold px-12 py-3 rounded-full">
-                    ▶ 予約する
-                </a>
+                {{-- 予約ボタン部分 --}}
+                @auth
+                    @can('create', [App\Models\Reservation::class, $trainer])
+                        <a href="{{ route('trainers.reservations.create', $trainer) }}"
+                            class="inline-block text-center w-full md:w-auto bg-orange-500 hover:bg-orange-600 text-white font-bold px-12 py-3 rounded-full">
+                            ▶ 予約する
+                        </a>
+                    @endcan
+                @else
+                    <a href="{{ route('login') }}"
+                        class="inline-block text-center w-full md:w-auto bg-orange-500 hover:bg-orange-600 text-white font-bold px-12 py-3 rounded-full">
+                        ログインして予約する
+                    </a>
+                @endauth
+                {{-- 編集・削除ボタン部分 --}}
+                <div class="flex items-center gap-3">
+                    @can('update', $trainer)
+                        <a href="{{ route('trainers.edit', $trainer) }}" ...>
+                            編集
+                        </a>
+                    @endcan
+
+                    @can('delete', $trainer)
+                        <form action="{{ route('trainers.destroy', $trainer) }}" method="POST"
+                            onsubmit="return confirm('本当に削除しますか？');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" ...>
+                                削除
+                            </button>
+                        </form>
+                    @endcan
+                </div>
             </div>
         </div>
 

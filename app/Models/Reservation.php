@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'trainer_id',
+    'user_id',
     'reserved_at',
     'name',
     'email',
@@ -30,6 +31,11 @@ class Reservation extends Model
     public function trainer(): BelongsTo
     {
         return $this->belongsTo(Trainer::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     protected function endAt(): Attribute

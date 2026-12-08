@@ -52,8 +52,8 @@
 
             <div>
                 <label class="block text-sm font-medium mb-1">お名前</label>
-                <input type="text" name="name" value="{{ old('name') }}" placeholder="例：山田 太郎"
-                    class="w-full border rounded px-3 py-2">
+                <input type="text" name="name" value="{{ old('name', Auth::user()->name) }}"
+                    placeholder="例：山田 太郎" class="w-full border rounded px-3 py-2">
                 @error('name')
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
@@ -61,8 +61,8 @@
 
             <div>
                 <label class="block text-sm font-medium mb-1">メールアドレス</label>
-                <input type="email" name="email" value="{{ old('email') }}" placeholder="example@example.com"
-                    class="w-full border rounded px-3 py-2">
+                <input type="email" name="email" value="{{ old('email', Auth::user()->email) }}"
+                    placeholder="example@example.com" class="w-full border rounded px-3 py-2">
                 @error('email')
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
