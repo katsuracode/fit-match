@@ -17,6 +17,9 @@
                 <a href="{{ route('trainers.index') }}" class="text-sm text-gray-600">一覧</a>
                 <a href="{{ route('trainers.create') }}"
                     class="bg-orange-500 text-white text-sm px-4 py-2 rounded">トレーナー登録</a>
+                <a href="{{ route('reservations.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                    予約一覧
+                </a>
             </div>
         </div>
     </header>

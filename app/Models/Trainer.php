@@ -21,6 +21,11 @@ class Trainer extends Model
 {
     public const DURATIONS = [30, 45, 60, 90, 120];
 
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
     #[Scope]
     protected function search(Builder $query, ?string $keyword): Builder
     {

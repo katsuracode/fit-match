@@ -34,10 +34,10 @@
                     </div>
                 </dl>
 
-                <button type="button"
-                    class="w-full md:w-auto bg-orange-500 text-white font-bold px-12 py-3 rounded-full">
+                <a href="{{ route('trainers.reservations.create', $trainer) }}"
+                    class="inline-block text-center w-full md:w-auto bg-orange-500 hover:bg-orange-600 text-white font-bold px-12 py-3 rounded-full">
                     ▶ 予約する
-                </button>
+                </a>
             </div>
         </div>
 
