@@ -27,11 +27,18 @@
                         予約一覧
                     </a>
 
-                    @can('create', App\Models\Trainer::class)
-                        <a href="{{ route('trainers.create') }}" class="text-gray-600 hover:text-gray-900">
-                            トレーナー登録
+                    @if (Auth::user()->isTrainer() && Auth::user()->trainer)
+                        <a href="{{ route('trainers.show', Auth::user()->trainer) }}"
+                            class="text-gray-600 hover:text-gray-900">
+                            マイプロフィール
                         </a>
-                    @endcan
+                    @else
+                        @can('create', App\Models\Trainer::class)
+                            <a href="{{ route('trainers.create') }}" class="text-gray-600 hover:text-gray-900">
+                                トレーナー登録
+                            </a>
+                        @endcan
+                    @endif
 
                     {{-- ログイン中ユーザー情報とロール表示 --}}
                     <div class="flex items-center gap-2 pl-3 border-l border-gray-200">
