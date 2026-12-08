@@ -8,6 +8,7 @@ use App\Models\Trainer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ReservationController extends Controller
 {
@@ -35,7 +36,13 @@ class ReservationController extends Controller
     {
         $this->authorize('create', [Reservation::class, $trainer]);
 
-        return view('reservations.create', compact('trainer'));
+        $bookedReservations = $trainer->reservations()
+            ->where('status', ReservationStatus::Confirmed)
+            ->where('reserved_at', '>=', now()->startOfDay())
+            ->orderBy('reserved_at')
+            ->get();
+
+        return view('reservations.create', compact('trainer', 'bookedReservations'));
     }
 
     public function store(Request $request, Trainer $trainer)
@@ -58,14 +65,32 @@ class ReservationController extends Controller
                 ->withInput();
         }
 
-        $reservation = $trainer->reservations()->create([
-            'user_id' => Auth::id(),
-            'reserved_at' => $reservedAt,
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'note' => $validated['note'],
-            'status' => ReservationStatus::Confirmed,
-        ]);
+        $reservation = DB::transaction(function () use ($trainer, $reservedAt, $validated) {
+            $lockedTrainer = Trainer::whereKey($trainer->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedTrainer->hasOverlappingReservation($reservedAt)) {
+                return null;
+            }
+
+            return $lockedTrainer->reservations()->create([
+                'user_id' => Auth::id(),
+                'reserved_at' => $reservedAt,
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'note' => $validated['note'],
+                'status' => ReservationStatus::Confirmed,
+            ]);
+        });
+
+        if (! $reservation) {
+            $endTime = $reservedAt->copy()->addMinutes($trainer->duration)->format('H:i');
+
+            return back()
+                ->withErrors([
+                    'reserved_at' => "選択された時間帯（{$reservedAt->format('Y/m/d H:i')}〜{$endTime}）は既に予約が入っています。別の時間帯を選択してください。",
+                ])
+                ->withInput();
+        }
 
         return redirect()
             ->route('reservations.show', $reservation)

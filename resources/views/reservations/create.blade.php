@@ -16,6 +16,22 @@
             </div>
         </div>
 
+        {{-- 予約済みの時間帯案内 --}}
+        @if ($bookedReservations->isNotEmpty())
+            <div class="p-4 bg-orange-50 border border-orange-200 rounded-lg mb-6 text-sm">
+                <p class="font-bold text-orange-800 mb-2">
+                    以下の時間帯は既に予約が入っています（1回 {{ $trainer->duration }}分）
+                </p>
+                <ul class="space-y-1 text-orange-700">
+                    @foreach ($bookedReservations as $booked)
+                        <li>
+                            ・{{ $booked->reserved_at->format('Y/m/d H:i') }} 〜 {{ $booked->end_at->format('H:i') }}
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('trainers.reservations.store', $trainer) }}" method="POST" class="space-y-4">
             @csrf
 
@@ -23,8 +39,8 @@
                 <label class="block text-sm font-medium mb-1">希望日時</label>
                 <div class="grid grid-cols-2 gap-3">
                     {{-- 日付 --}}
-                    <input type="date" name="date" min="{{ now()->format('Y-m-d') }}" value="{{ old('date') }}"
-                        class="w-full border rounded px-3 py-2">
+                    <input type="date" name="date" min="{{ now()->format('Y-m-d') }}"
+                        value="{{ old('date') }}" class="w-full border rounded px-3 py-2">
 
                     {{-- 時間（9:00〜21:00の15分刻み） --}}
                     <select name="time" class="w-full border rounded px-3 py-2">

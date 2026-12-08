@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\ReservationStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'user_id',
@@ -31,6 +33,25 @@ class Trainer extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function hasOverlappingReservation(Carbon $startAt): bool
+    {
+        $endAt = $startAt->copy()->addMinutes($this->duration);
+
+        return $this->reservations()
+            ->where('status', ReservationStatus::Confirmed)
+            ->whereBetween('reserved_at', [
+                $startAt->copy()->subDay(),
+                $endAt->copy()->addDay(),
+            ])
+            ->get()
+            ->contains(function (Reservation $reservation) use ($startAt, $endAt) {
+                $existingStart = $reservation->reserved_at;
+                $existingEnd = $existingStart->copy()->addMinutes($this->duration);
+
+                return $existingStart->lt($endAt) && $existingEnd->gt($startAt);
+            });
     }
 
     #[Scope]
