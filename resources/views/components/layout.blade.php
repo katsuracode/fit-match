@@ -12,8 +12,8 @@
     <header class="bg-white shadow-sm mb-8">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
             {{-- ロゴ --}}
-            <a href="{{ route('trainers.index') }}" class="text-xl font-bold text-orange-500">
-                Fit Match
+            <a href="{{ route('trainers.index') }}" class="flex items-center">
+                <img src="{{ asset('images/logo.png') }}" alt="Fit Match" class="h-12 w-auto object-contain">
             </a>
 
             {{-- ナビゲーション --}}
