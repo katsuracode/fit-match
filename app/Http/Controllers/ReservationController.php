@@ -77,7 +77,7 @@ class ReservationController extends Controller
                 'reserved_at' => $reservedAt,
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'note' => $validated['note'],
+                'note' => $validated['note'] ?? null,
                 'status' => ReservationStatus::Confirmed,
             ]);
         });
