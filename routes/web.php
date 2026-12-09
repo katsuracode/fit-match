@@ -3,9 +3,15 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\TrainerController;
+use App\Models\Trainer;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [TrainerController::class, 'index'])->name('home');
+// トップページ
+Route::get('/', function () {
+    $featuredTrainers = Trainer::latest()->take(3)->get();
+
+    return view('home', compact('featuredTrainers'));
+})->name('home');
 
 // ログイン必須の操作
 Route::middleware('auth')->group(function () {
