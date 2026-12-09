@@ -3,7 +3,9 @@
 namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
+use App\Mail\WelcomeUserMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -19,15 +21,21 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        Mail::fake();
+
         $response = $this->post('/register', [
+            'role' => UserRole::User->value,
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'role' => UserRole::User->value,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('home', absolute: false));
+
+        Mail::assertSent(WelcomeUserMail::class, function ($mail) {
+            return $mail->hasTo('test@example.com');
+        });
     }
 }
