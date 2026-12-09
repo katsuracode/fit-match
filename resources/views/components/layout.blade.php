@@ -20,7 +20,7 @@
             </a>
 
             {{-- ナビゲーション --}}
-            <nav class="flex items-center space-x-6 text-sm">
+            <nav class="flex gap-x-3 items-center space-x-6 text-sm">
                 <a href="{{ route('trainers.index') }}"
                     class="{{ request()->routeIs('trainers.index') ? 'text-teal-600 font-bold border-b-2 border-teal-600 py-1' : 'text-gray-600 hover:text-gray-900' }}">
                     トレーナー一覧
