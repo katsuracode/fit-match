@@ -4,28 +4,41 @@ namespace App\Models;
 
 use App\Enums\ReservationStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'trainer_id',
     'user_id',
     'reserved_at',
+    'end_at',
     'name',
     'email',
     'note',
     'status',
-
 ])]
 
 class Reservation extends Model
 {
+    protected static function booted(): void
+    {
+        static::saving(function (Reservation $reservation) {
+            if (! $reservation->end_at && $reservation->reserved_at && $reservation->trainer_id) {
+                $duration = Trainer::whereKey($reservation->trainer_id)->value('duration');
+
+                if ($duration) {
+                    $reservation->end_at = Carbon::parse($reservation->reserved_at)->addMinutes($duration);
+                }
+            }
+        });
+    }
+
     protected function casts(): array
     {
-
         return [
             'reserved_at' => 'datetime',
+            'end_at' => 'datetime',
             'status' => ReservationStatus::class,
         ];
     }
@@ -48,12 +61,5 @@ class Reservation extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    protected function endAt(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => $this->reserved_at->copy()->addMinutes($this->trainer->duration)
-        );
     }
 }

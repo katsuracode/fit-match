@@ -41,17 +41,9 @@ class Trainer extends Model
 
         return $this->reservations()
             ->where('status', ReservationStatus::Confirmed)
-            ->whereBetween('reserved_at', [
-                $startAt->copy()->subDay(),
-                $endAt->copy()->addDay(),
-            ])
-            ->get()
-            ->contains(function (Reservation $reservation) use ($startAt, $endAt) {
-                $existingStart = $reservation->reserved_at;
-                $existingEnd = $existingStart->copy()->addMinutes($this->duration);
-
-                return $existingStart->lt($endAt) && $existingEnd->gt($startAt);
-            });
+            ->where('reserved_at', '<', $endAt)
+            ->where('end_at', '>', $startAt)
+            ->exists();
     }
 
     #[Scope]

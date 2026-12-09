@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class ReservationController extends Controller
@@ -23,8 +24,11 @@ class ReservationController extends Controller
         $query = Reservation::with(['trainer', 'user'])->latest('reserved_at');
 
         if ($user->isTrainer()) {
-            // トレーナー：自分宛ての予約のみ
-            $query->whereHas('trainer', fn ($q) => $q->where('user_id', $user->id));
+            // トレーナー：自分宛ての予約、または自分が予約者として申し込んだ予約
+            $query->where(function ($q) use ($user) {
+                $q->whereHas('trainer', fn ($tq) => $tq->where('user_id', $user->id))
+                    ->orWhere('user_id', $user->id);
+            });
         } elseif ($user->isUser()) {
             // 一般会員：自分の予約のみ
             $query->where('user_id', $user->id);
@@ -78,6 +82,7 @@ class ReservationController extends Controller
             return $lockedTrainer->reservations()->create([
                 'user_id' => Auth::id(),
                 'reserved_at' => $reservedAt,
+                'end_at' => $reservedAt->copy()->addMinutes($lockedTrainer->duration),
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'note' => $validated['note'] ?? null,
@@ -95,19 +100,29 @@ class ReservationController extends Controller
                 ->withInput();
         }
 
-        // 予約確定後にメール送信（予約者＆トレーナー）
-        Mail::to($reservation->email)->send(new ReservationConfirmedMail($reservation));
+        // 予約確定後にメール送信（SMTP障害等で予約完了画面が500エラーにならないよう保護）
+        $mailSent = true;
+        try {
+            Mail::to($reservation->email)->send(new ReservationConfirmedMail($reservation));
 
-        if ($trainer->user?->email) {
-            if (! app()->runningUnitTests() && str_contains((string) config('mail.mailers.smtp.host'), 'mailtrap')) {
-                sleep(11);
+            if ($trainer->user?->email) {
+                Mail::to($trainer->user->email)->send(new TrainerReservationNoticeMail($reservation));
             }
-            Mail::to($trainer->user->email)->send(new TrainerReservationNoticeMail($reservation));
+        } catch (\Throwable $e) {
+            $mailSent = false;
+            Log::error('予約通知メールの送信に失敗しました', [
+                'reservation_id' => $reservation->id,
+                'error' => $e->getMessage(),
+            ]);
         }
+
+        $message = $mailSent
+            ? '予約が完了しました。確認メールを送信しました。'
+            : '予約が完了しました。（確認メールの送信に失敗したため、本画面で予約内容をご確認ください）';
 
         return redirect()
             ->route('reservations.show', $reservation)
-            ->with('success', '予約が完了しました。確認メールを送信しました。');
+            ->with('success', $message);
     }
 
     public function show(Reservation $reservation)
