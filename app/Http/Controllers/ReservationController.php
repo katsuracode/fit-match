@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ReservationStatus;
+use App\Mail\ReservationConfirmedMail;
+use App\Mail\TrainerReservationNoticeMail;
 use App\Models\Reservation;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class ReservationController extends Controller
 {
@@ -92,9 +95,20 @@ class ReservationController extends Controller
                 ->withInput();
         }
 
+        // 予約確定後にメール送信（予約者＆トレーナー）
+        Mail::to($reservation->email)->send(new ReservationConfirmedMail($reservation));
+
+        if ($trainer->user?->email) {
+            if (! app()->runningUnitTests()) {
+                sleep(12); // mailpitのスパム判定回避
+            }
+
+            Mail::to($trainer->user->email)->send(new TrainerReservationNoticeMail($reservation));
+        }
+
         return redirect()
             ->route('reservations.show', $reservation)
-            ->with('success', '予約が完了しました。');
+            ->with('success', '予約が完了しました。確認メールを送信しました。');
     }
 
     public function show(Reservation $reservation)

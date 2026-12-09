@@ -4,10 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\ReservationStatus;
 use App\Enums\UserRole;
+use App\Mail\ReservationConfirmedMail;
+use App\Mail\TrainerReservationNoticeMail;
 use App\Models\Reservation;
 use App\Models\Trainer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ReservationTest extends TestCase
@@ -32,6 +35,8 @@ class ReservationTest extends TestCase
 
     public function test_一般会員はトレーナーのセッションを予約できる(): void
     {
+        Mail::fake();
+
         $trainer = $this->createTrainerWithUser(60);
         $user = User::factory()->create(['role' => UserRole::User]);
         $date = now()->addDays(3)->format('Y-m-d');
@@ -53,6 +58,14 @@ class ReservationTest extends TestCase
             'user_id' => $user->id,
             'status' => ReservationStatus::Confirmed->value,
         ]);
+
+        Mail::assertSent(ReservationConfirmedMail::class, function ($mail) use ($user) {
+            return $mail->hasTo($user->email);
+        });
+
+        Mail::assertSent(TrainerReservationNoticeMail::class, function ($mail) use ($trainer) {
+            return $mail->hasTo($trainer->user->email);
+        });
     }
 
     public function test_確定済み予約と時間帯が重複する予約はエラーになる(): void
