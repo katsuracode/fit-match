@@ -99,10 +99,9 @@ class ReservationController extends Controller
         Mail::to($reservation->email)->send(new ReservationConfirmedMail($reservation));
 
         if ($trainer->user?->email) {
-            if (! app()->runningUnitTests()) {
-                sleep(12); // mailpitのスパム判定回避
+            if (! app()->runningUnitTests() && str_contains((string) config('mail.mailers.smtp.host'), 'mailtrap')) {
+                sleep(11);
             }
-
             Mail::to($trainer->user->email)->send(new TrainerReservationNoticeMail($reservation));
         }
 

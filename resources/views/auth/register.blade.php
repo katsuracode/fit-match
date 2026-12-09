@@ -10,7 +10,7 @@
                     <input type="radio" name="role" value="{{ App\Enums\UserRole::User->value }}" class="peer sr-only"
                         @checked(old('role', App\Enums\UserRole::User->value) === App\Enums\UserRole::User->value)>
                     <div
-                        class="p-3 text-center border rounded-lg text-sm font-medium text-gray-700 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:text-orange-700 transition">
+                        class="p-3 text-center border rounded-lg text-sm font-medium text-gray-700 peer-checked:border-teal-500 peer-checked:bg-teal-50 peer-checked:text-teal-700 transition">
                         一般会員として登録
                     </div>
                 </label>
@@ -19,7 +19,7 @@
                     <input type="radio" name="role" value="{{ App\Enums\UserRole::Trainer->value }}"
                         class="peer sr-only" @checked(old('role') === App\Enums\UserRole::Trainer->value)>
                     <div
-                        class="p-3 text-center border rounded-lg text-sm font-medium text-gray-700 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-checked:text-orange-700 transition">
+                        class="p-3 text-center border rounded-lg text-sm font-medium text-gray-700 peer-checked:border-teal-500 peer-checked:bg-teal-50 peer-checked:text-teal-700 transition">
                         トレーナーとして登録
                     </div>
                 </label>

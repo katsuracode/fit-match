@@ -6,7 +6,7 @@
 
         <dl class="divide-y border-y text-sm mb-6">
             <div class="py-3 flex items-center justify-between">
-                <h1 class="font-bold text-gray-600">予約詳細</h1>
+                <dt class="font-bold text-gray-600">ステータス</dt>
                 <span class="text-xs px-2 py-2 rounded-full font-medium {{ $reservation->status->badgeClass() }}">
                     {{ $reservation->status->label() }}
                 </span>

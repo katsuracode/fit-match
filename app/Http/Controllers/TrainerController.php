@@ -13,7 +13,7 @@ class TrainerController extends Controller
     public function index(Request $request)
     {
         $trainers = Trainer::query()
-            ->search($request->input('keyword'))
+            ->search($request->input('keyword'), $request->input('area'))
             ->latest()
             ->paginate(10)
             ->withQueryString();

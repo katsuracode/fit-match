@@ -55,18 +55,23 @@ class Trainer extends Model
     }
 
     #[Scope]
-    protected function search(Builder $query, ?string $keyword): Builder
+    protected function search(Builder $query, ?string $keyword, ?string $area = null): Builder
     {
-        if (blank($keyword)) {
-            return $query;
+        if (filled($keyword)) {
+            $escapedKeyword = '%'.addcslashes($keyword, '%_\\').'%';
+            $query->where(function (Builder $q) use ($escapedKeyword) {
+                $q->where('name', 'like', $escapedKeyword)
+                    ->orWhere('area', 'like', $escapedKeyword)
+                    ->orWhere('message', 'like', $escapedKeyword);
+            });
         }
 
-        $keyword = '%'.addcslashes($keyword, '%_\\').'%';
+        if (filled($area)) {
+            $escapedArea = '%'.addcslashes($area, '%_\\').'%';
+            $query->where('area', 'like', $escapedArea);
+        }
 
-        return $query->where(function (Builder $q) use ($keyword) {
-            $q->where('name', 'like', $keyword)
-                ->orWhere('message', 'like', $keyword);
-        });
+        return $query;
     }
 
     protected function imageUrl(): Attribute
