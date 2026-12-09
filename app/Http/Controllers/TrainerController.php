@@ -32,17 +32,18 @@ class TrainerController extends Controller
     {
 
         $this->authorize('create', Trainer::class);
-        $validated['user_id'] = Auth::id();
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'profile_image' => 'nullable|image|max:2048|mimes:jpeg,png,jpg,gif',
             'area' => 'required|string|max:127',
-            'price' => 'required|integer:min:0',
+            'price' => 'required|integer|min:0',
             'duration' => ['required', 'integer', Rule::in(Trainer::DURATIONS)],
             'message' => 'required|string|max:2047',
 
         ]);
+
+        $validated['user_id'] = Auth::id();
 
         if ($request->hasFile('profile_image')) {
             $validated['profile_image'] = $request->file('profile_image')->store('trainers', 'public');

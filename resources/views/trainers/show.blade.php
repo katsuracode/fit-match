@@ -2,19 +2,23 @@
     <x-slot:title>パーソナルトレーナー詳細</x-slot:title>
 
     <div class="flex items-center justify-end gap-2 mb-3">
-        <a href="{{ route('trainers.edit', $trainer) }}"
-            class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded">
-            編集する
-        </a>
+        @can('update', $trainer)
+            <a href="{{ route('trainers.edit', $trainer) }}"
+                class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded">
+                編集する
+            </a>
+        @endcan
 
-        <form action="{{ route('trainers.destroy', $trainer) }}" method="POST" onsubmit="return confirm('本当に削除しますか？');">
-            @csrf
-            @method('DELETE')
-            <button type="submit"
-                class="bg-white border border-red-300 hover:bg-red-50 text-red-600 text-sm font-medium px-4 py-2 rounded">
-                削除する
-            </button>
-        </form>
+        @can('delete', $trainer)
+            <form action="{{ route('trainers.destroy', $trainer) }}" method="POST" onsubmit="return confirm('本当に削除しますか？');">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                    class="bg-white border border-red-300 hover:bg-red-50 text-red-600 text-sm font-medium px-4 py-2 rounded">
+                    削除する
+                </button>
+            </form>
+        @endcan
     </div>
 
     <div class="bg-white p-8 rounded-lg shadow-sm">
@@ -48,25 +52,7 @@
                         ログインして予約する
                     </a>
                 @endauth
-                {{-- 編集・削除ボタン部分 --}}
-                <div class="flex items-center gap-3">
-                    @can('update', $trainer)
-                        <a href="{{ route('trainers.edit', $trainer) }}" ...>
-                            編集
-                        </a>
-                    @endcan
 
-                    @can('delete', $trainer)
-                        <form action="{{ route('trainers.destroy', $trainer) }}" method="POST"
-                            onsubmit="return confirm('本当に削除しますか？');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" ...>
-                                削除
-                            </button>
-                        </form>
-                    @endcan
-                </div>
             </div>
         </div>
 

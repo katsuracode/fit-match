@@ -13,21 +13,21 @@ class UserSeeder extends Seeder
         // 1. 管理者（動作確認用）
         User::factory()->create([
             'name' => '管理者 太郎',
-            'email' => 'admin@example.com',
+            'email' => 'admin@test.com',
             'role' => UserRole::Admin,
         ]);
 
         // 2. トレーナー（動作確認用）
         User::factory()->create([
             'name' => 'トレーナー 健太',
-            'email' => 'trainer@example.com',
+            'email' => 'kenta@test.com',
             'role' => UserRole::Trainer,
         ]);
 
         // 3. 一般会員（動作確認用）
         User::factory()->create([
             'name' => '会員 花子',
-            'email' => 'user@example.com',
+            'email' => 'hanako@test.com',
             'role' => UserRole::User,
         ]);
 
