@@ -13,7 +13,65 @@
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
 
     <header class="bg-white shadow-sm {{ $fullWidth ? '' : 'mb-8' }} sticky top-0 z-30">
-        {{-- 既存の <header> 中身はそのまま --}}
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            {{-- ロゴ --}}
+            <a href="{{ route('home') }}" class="flex items-center">
+                <img src="{{ asset('images/logo.png') }}" alt="Fit Match" class="h-12 w-auto object-contain">
+            </a>
+
+            {{-- ナビゲーション --}}
+            <nav class="flex items-center space-x-6 text-sm">
+                <a href="{{ route('trainers.index') }}"
+                    class="{{ request()->routeIs('trainers.index') ? 'text-teal-600 font-bold border-b-2 border-teal-600 py-1' : 'text-gray-600 hover:text-gray-900' }}">
+                    トレーナー一覧
+                </a>
+
+                @auth
+                    <a href="{{ route('reservations.index') }}"
+                        class="{{ request()->routeIs('reservations.*') ? 'text-teal-600 font-bold border-b-2 border-teal-600 py-1' : 'text-gray-600 hover:text-gray-900' }}">
+                        予約一覧
+                    </a>
+
+                    @if (Auth::user()->isTrainer() && Auth::user()->trainer)
+                        <a href="{{ route('trainers.show', Auth::user()->trainer) }}"
+                            class="{{ request()->routeIs('trainers.show') && request()->route('trainer')?->id === Auth::user()->trainer->id ? 'text-teal-600 font-bold border-b-2 border-teal-600 py-1' : 'text-gray-600 hover:text-gray-900' }}">
+                            マイプロフィール
+                        </a>
+                    @else
+                        @can('create', App\Models\Trainer::class)
+                            <a href="{{ route('trainers.create') }}"
+                                class="{{ request()->routeIs('trainers.create') ? 'text-teal-600 font-bold border-b-2 border-teal-600 py-1' : 'text-gray-600 hover:text-gray-900' }}">
+                                トレーナー登録
+                            </a>
+                        @endcan
+                    @endif
+
+                    {{-- ユーザー名＆ロールバッジ --}}
+                    <div class="flex items-center space-x-2">
+                        <span class="text-gray-700 font-medium">{{ Auth::user()->name }}</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full font-medium bg-teal-50 text-teal-700">
+                            {{ Auth::user()->role->label() }}
+                        </span>
+                    </div>
+
+                    {{-- ログアウト --}}
+                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                        @csrf
+                        <button type="submit" class="text-gray-600 hover:text-gray-900 cursor-pointer">
+                            ログアウト
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="text-gray-600 hover:text-gray-900">
+                        ログイン
+                    </a>
+                    <a href="{{ route('register') }}"
+                        class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-lg transition">
+                        新規登録
+                    </a>
+                @endauth
+            </nav>
+        </div>
     </header>
 
     <main class="{{ $fullWidth ? 'flex-1' : 'max-w-6xl w-full mx-auto px-4 pb-12 flex-1' }}">
